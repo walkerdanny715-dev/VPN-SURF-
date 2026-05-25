@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FREESURFTECH 🇨🇲</title>
+<style>
+*{margin:100;padding:0;box-sizing:border-box;}
+html,body{height:10%;overflow:hidden;font-family:system-ui,sans-serif;background:#0a0e1a;color:#1a1a2e;}
+:root{--b:#0072ff;--c:#00c6ff;--g:#00e676;--r:#ff4d4d;--dk:#0a0e1a;--mu:#8892b0;--br:#e4ecff;}
+/* PAGES — chacune occupe tout l'écran, impossible de scroller vers les autres */
+.page{display:none;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;background:#fff;-webkit-overflow-scrolling:touch;}
+.page.active{display:block;}
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 24px;border-radius:30px;font-size:.85rem;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.3);}
+#toast.show{opacity:1;}
+/* LOADING */
+#loading{position:fixed;inset:0;background:#0a0e1a;display:flex;align-items:center;justify-content:center;z-index:9998;transition:opacity .35s;}
+#loading.hide{opacity:0;pointer-events:none;}
+.spin{width:42px;height:42px;border:3px solid rgba(0,198,255,.2);border-top-color:#00c6ff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- LANDING ---- */
+#landing{background:linear-gradient(135deg,#0a0e1a,#0d1b2a);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center;padding:20px;position:relative;overflow:hidden;}
+#landing::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,198,255,.18),transparent 70%);pointer-events:none;}
+.l-badge{display:inline-block;background:rgba(0,198,255,.12);border:1px solid rgba(0,198,255,.35);color:#00c6ff;padding:5px 20px;border-radius:30px;font-size:.75rem;letter-spacing:3px;margin-bottom:22px;font-weight:700;}
+.l-title{font-size:clamp(2rem,7vw,4.5rem);font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#00c6ff,#fff,#00c6ff);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 3s linear infinite;}
+@keyframes sh{0%{background-position:200%}100%{background-position:0%}}
+.l-sub{font-size:clamp(1rem,3vw,1.6rem);font-weight:700;letter-spacing:2px;margin-top:4px;background:linear-gradient(90deg,#00c6ff,#fff,#00c6ff);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 3s linear infinite;}
+.l-tag{color:#8892b0;font-size:.8rem;letter-spacing:4px;margin-top:8px;text-transform:uppercase;}
+.l-line{width:60px;height:3px;background:linear-gradient(90deg,transparent,#00c6ff,transparent);margin:24px auto;}
+.l-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.bg{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;border:none;padding:13px 40px;border-radius:50px;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(0,114,255,.4);transition:all .3s;}
+.bg:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,114,255,.6);}
+.bgo{background:transparent;color:#00c6ff;border:2px solid #00c6ff;padding:11px 38px;border-radius:50px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.bgo:hover{background:#00c6ff;color:#0a0e1a;transform:translateY(-3px);}
+/* ---- AUTH ---- */
+#auth{background:linear-gradient(135deg,#f0f4ff,#e8f0fe);min-height:100%;display:flex;align-items:flex-start;justify-content:center;padding:20px;padding-top:30px;}
+.ab{background:#fff;border-radius:22px;box-shadow:0 16px 50px rgba(0,114,255,.13);width:100%;max-width:450px;overflow:hidden;}
+.at{background:linear-gradient(135deg,#0a0e1a,#112240);padding:26px;text-align:center;}
+.at h2{color:#00c6ff;font-size:1rem;letter-spacing:3px;font-weight:700;}
+.at p{color:#8892b0;font-size:.8rem;margin-top:5px;}
+.tabs{display:flex;border-bottom:2px solid #f0f4ff;}
+.tab{flex:1;padding:14px;text-align:center;cursor:pointer;font-weight:700;color:#8892b0;font-size:.9rem;transition:all .3s;border:none;background:none;}
+.tab.active{color:#0072ff;border-bottom:3px solid #0072ff;margin-bottom:-2px;}
+.af{padding:26px;display:none;}.af.active{display:block;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:.8rem;font-weight:700;color:#444;margin-bottom:6px;}
+.fg input{width:100%;padding:11px 14px;border:2px solid #e8ecf0;border-radius:11px;font-size:.9rem;transition:all .3s;color:#1a1a2e;background:#fafafa;}
+.fg input:focus{outline:none;border-color:#0072ff;box-shadow:0 0 0 3px rgba(0,114,255,.07);}
+.fg .hint{font-size:.73rem;color:#8892b0;margin-top:4px;}
+.ba{width:100%;padding:13px;background:linear-gradient(135deg,#00c6ff,#0072ff);border:none;border-radius:11px;color:#fff;font-size:.94rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 7px 22px rgba(0,114,255,.28);}
+.ba:hover{transform:translateY(-2px);box-shadow:0 11px 28px rgba(0,114,255,.45);}
+.msg{text-align:center;margin-top:12px;padding:9px;border-radius:9px;font-size:.86rem;display:none;}
+.msg.ok{background:#e8fff2;color:#00a854;display:block;}.msg.err{background:#fff0f0;color:#ff4d4d;display:block;}
+/* ---- MAIN ---- */
+.hdr{background:linear-gradient(135deg,#0a0e1a,#112240);padding:0 18px;position:sticky;top:0;z-index:100;box-shadow:0 3px 16px rgba(0,0,0,.3);}
+.hi{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;}
+.hlogo{font-size:clamp(.8rem,2.5vw,1.2rem);font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#00c6ff,#fff,#00c6ff);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 3s linear infinite;}
+.huser{background:rgba(0,198,255,.1);border:1px solid rgba(0,198,255,.3);padding:4px 12px;border-radius:20px;color:#00c6ff;font-size:.76rem;font-weight:700;}
+/* PROFILE AVATAR */
+.pavatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#00c6ff,#0072ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1rem;cursor:pointer;border:2px solid rgba(255,255,255,.3);transition:all .3s;flex-shrink:0;}
+.pavatar:hover{transform:scale(1.1);box-shadow:0 0 0 3px rgba(0,198,255,.4);}
+/* PROFILE MODAL */
+.prof-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:flex-start;justify-content:flex-end;padding:70px 14px 0;}
+.prof-ov.open{display:flex;}
+.prof-box{background:#fff;border-radius:20px;width:100%;max-width:300px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:mi .25s ease;overflow:hidden;}
+.prof-head{background:linear-gradient(135deg,#0a0e1a,#112240);padding:20px;text-align:center;}
+.prof-av-big{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#00c6ff,#0072ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.8rem;margin:0 auto 10px;}
+.prof-name{color:#fff;font-weight:700;font-size:1rem;}
+.prof-role{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.73rem;font-weight:700;margin-top:6px;}
+.prof-body{padding:18px;}
+.prof-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#f8faff;border:1px solid #e4ecff;margin-bottom:8px;}
+.prof-row-ic{font-size:1.2rem;flex-shrink:0;}
+.prof-row-info .pl{font-size:.73rem;color:#8892b0;margin-bottom:2px;}
+.prof-row-info .pv{font-weight:700;font-size:.88rem;color:#1a1a2e;word-break:break-all;}
+.prof-date{text-align:center;font-size:.75rem;color:#8892b0;margin-bottom:14px;}
+.prof-logout{width:100%;padding:11px;background:linear-gradient(135deg,#ff4d4d,#cc2222);border:none;border-radius:11px;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .3s;}
+.prof-logout:hover{box-shadow:0 6px 18px rgba(255,77,77,.4);transform:translateY(-1px);}
+/* FILE UPLOAD */
+.file-upload-zone{border:2px dashed #c0ccee;border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .3s;background:#f8faff;margin-bottom:10px;display:block;-webkit-tap-highlight-color:rgba(0,114,255,.1);}
+.file-upload-zone:hover,.file-upload-zone:active{border-color:#0072ff;background:#f0f4ff;}
+.file-upload-zone.has-file{border-color:#00a854;background:rgba(0,230,118,.05);}
+.file-upload-zone .fuz-ic{font-size:2rem;display:block;margin-bottom:6px;}
+.file-upload-zone .fuz-txt{font-size:.82rem;color:#8892b0;}
+.file-upload-zone .fuz-name{font-size:.82rem;color:#00a854;font-weight:700;margin-top:4px;}
+.blog{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.3);color:#ff4d4d;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:.76rem;font-weight:700;transition:all .3s;}
+.blog:hover{background:rgba(255,77,77,.22);}
+.wban{background:linear-gradient(135deg,#0a0e1a,#112240);text-align:center;padding:38px 18px;position:relative;overflow:hidden;}
+.wban::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,198,255,.1),transparent 70%);}
+.we{font-size:2.2rem;display:block;margin-bottom:7px;position:relative;z-index:1;}
+.wt{color:#fff;font-size:clamp(1rem,3.5vw,1.7rem);font-weight:900;letter-spacing:2px;position:relative;z-index:1;}
+.wt span{background:linear-gradient(90deg,#00c6ff,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ws{color:#8892b0;font-size:.85rem;margin-top:6px;position:relative;z-index:1;}
+.pnav{background:#f8faff;border-bottom:2px solid #e4ecff;display:flex;justify-content:center;position:sticky;top:58px;z-index:90;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ptab{padding:14px 26px;font-weight:700;cursor:pointer;color:#8892b0;font-size:.88rem;white-space:nowrap;border-bottom:3px solid transparent;transition:all .3s;background:none;border-top:none;border-left:none;border-right:none;}
+.ptab.active{color:#0072ff;border-bottom-color:#0072ff;background:#fff;}
+.ptab:hover{color:#0072ff;background:#f0f4ff;}
+.ps{display:none;padding:24px 14px;max-width:900px;margin:0 auto;}.ps.active{display:block;}
+.stit{font-size:1.15rem;font-weight:900;color:#0a0e1a;text-align:center;margin-bottom:22px;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:1px;}
+.stit::before,.stit::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#0072ff);}
+.stit::after{background:linear-gradient(90deg,#0072ff,transparent);}
+/* PRODUCT CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+.pc{background:#fff;border-radius:18px;border:2px solid #e4ecff;overflow:hidden;transition:all .3s;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.05);}
+.pc:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(0,114,255,.14);border-color:#00c6ff;}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.pch{background:linear-gradient(135deg,#0a0e1a,#112240);padding:16px;display:flex;align-items:center;gap:10px;}
+.pcic{font-size:1.8rem;}.pcap{color:#00c6ff;font-size:.75rem;font-weight:700;letter-spacing:1px;}.pcnm{color:#fff;font-size:1rem;font-weight:700;}
+.pcb{padding:14px;}
+.pcbg{display:inline-block;background:rgba(0,230,118,.1);color:#00a854;border:1px solid rgba(0,230,118,.3);padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:700;margin-bottom:10px;}
+.pcr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f4ff;font-size:.82rem;}
+.pcr:last-of-type{border:none;}.pcr .l{color:#8892b0;}.pcr .v{font-weight:700;}
+.pcp{font-size:1.4rem;font-weight:900;color:#0072ff;text-align:center;margin:12px 0;}
+.pcp small{font-size:.75rem;color:#8892b0;font-weight:400;}
+.bwa{width:100%;padding:10px;background:linear-gradient(135deg,#25d366,#128c7e);border:none;border-radius:10px;color:#fff;font-size:.87rem;font-weight:700;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;}
+.bwa:hover{box-shadow:0 7px 18px rgba(37,211,102,.4);transform:translateY(-2px);}
+.btg{width:100%;padding:8px;background:linear-gradient(135deg,#0088cc,#005fa3);border:none;border-radius:10px;color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:6px;}
+.btg:hover{box-shadow:0 7px 18px rgba(0,136,204,.4);transform:translateY(-2px);}
+/* TEST SECTION */
+.test-sec{margin-top:28px;}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.tcard{background:#fff;border-radius:16px;border:2px solid #e4ecff;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.05);transition:all .3s;}
+.tcard:hover{border-color:#00c6ff;transform:translateY(-4px);}
+.tcard-head{background:linear-gradient(135deg,#112240,#0a0e1a);padding:14px;display:flex;align-items:center;gap:10px;}
+.tcard-app{color:#00c6ff;font-size:.75rem;font-weight:700;letter-spacing:1px;}
+.tcard-name{color:#fff;font-size:.95rem;font-weight:700;}
+.tcard-body{padding:14px;}
+.tcard-timer{background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,165,0,.05));border:1px solid rgba(255,215,0,.3);border-radius:10px;padding:10px;text-align:center;margin-bottom:12px;}
+.tcard-timer .days{font-size:1.5rem;font-weight:900;color:#cc9900;}
+.tcard-timer .label{font-size:.73rem;color:#8892b0;margin-top:2px;}
+.tcard-expire{font-size:.78rem;color:#8892b0;text-align:center;margin-bottom:10px;}
+.tcard-expire span{color:#ff4d4d;font-weight:700;}
+.tcard-network{font-size:.82rem;color:#555;font-weight:600;margin-bottom:10px;text-align:center;}
+.btest{width:100%;padding:10px;background:linear-gradient(135deg,#00c6ff,#0072ff);border:none;border-radius:10px;color:#fff;font-size:.87rem;font-weight:700;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btest:hover{box-shadow:0 7px 18px rgba(0,114,255,.4);transform:translateY(-2px);}
+.no-test{text-align:center;padding:30px;color:#8892b0;font-size:.88rem;}
+.no-test .ei{font-size:2rem;display:block;margin-bottom:10px;}
+/* SERVER TEST SECTION */
+.srv-test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.srvcard{background:#fff;border-radius:16px;border:2px solid #e4ecff;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.05);transition:all .3s;}
+.srvcard:hover{border-color:#ffd700;transform:translateY(-4px);}
+.srvcard-head{background:linear-gradient(135deg,#1a0a2e,#2a1040);padding:14px;display:flex;align-items:center;gap:10px;}
+.srv-icon{font-size:1.8rem;}
+.srv-type{color:#ffd700;font-size:.75rem;font-weight:700;letter-spacing:1px;}
+.srv-name{color:#fff;font-size:.95rem;font-weight:700;}
+.srvcard-body{padding:14px;}
+.srv-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f4ff;font-size:.82rem;}
+.srv-row:last-of-type{border:none;}.srv-row .sl{color:#8892b0;}.srv-row .sv{font-weight:700;}
+.srv-badge{display:inline-block;background:rgba(255,215,0,.1);color:#cc9900;border:1px solid rgba(255,215,0,.3);padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:700;margin-bottom:10px;}
+/* ORDER MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:1000;align-items:center;justify-content:center;padding:18px;}
+.ov.open{display:flex;}
+.mod{background:#fff;border-radius:22px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 28px 70px rgba(0,0,0,.32);animation:mi .3s ease;}
+@keyframes mi{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.mh{background:linear-gradient(135deg,#0a0e1a,#112240);padding:20px 22px 16px;border-radius:22px 22px 0 0;display:flex;justify-content:space-between;align-items:flex-start;}
+.mh h3{color:#00c6ff;font-size:.9rem;letter-spacing:2px;font-weight:700;}
+.mh p{color:#8892b0;font-size:.76rem;margin-top:3px;}
+.mc{background:rgba(255,255,255,.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.mc:hover{background:rgba(255,77,77,.3);}
+.mb{padding:20px;}
+.mpc{background:linear-gradient(135deg,#f0f4ff,#e8f0fe);border-radius:13px;padding:16px;margin-bottom:16px;border:2px solid #dde6ff;}
+.mpn{font-size:1.15rem;font-weight:700;color:#0a0e1a;margin-bottom:9px;}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.md{background:#fff;border-radius:9px;padding:9px;border:1px solid #dde6ff;}
+.md .dl{font-size:.7rem;color:#8892b0;margin-bottom:2px;}.md .dv{font-weight:700;font-size:.88rem;}
+.mp{text-align:center;font-size:1.8rem;font-weight:900;color:#0072ff;margin:11px 0;}
+.mp small{font-size:.76rem;color:#8892b0;font-weight:400;}
+.sl2{font-size:.8rem;font-weight:700;color:#444;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.amsg{background:#f8faff;border-radius:11px;padding:12px;border-left:4px solid #0072ff;font-size:.83rem;color:#555;font-style:italic;margin:12px 0;line-height:1.6;}
+.obtns{display:flex;flex-direction:column;gap:10px;}
+.owb{padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);border:none;border-radius:12px;color:#fff;font-size:.94rem;font-weight:700;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:9px;}
+.owb:hover{box-shadow:0 7px 22px rgba(37,211,102,.5);transform:translateY(-2px);}
+.otb{padding:14px;background:linear-gradient(135deg,#0088cc,#005fa3);border:none;border-radius:12px;color:#fff;font-size:.94rem;font-weight:700;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:9px;}
+.otb:hover{box-shadow:0 7px 22px rgba(0,136,204,.5);transform:translateY(-2px);}
+/* FOOTER */
+.ft{background:linear-gradient(135deg,#0a0e1a,#112240);color:#8892b0;text-align:center;padding:24px 18px;font-size:.82rem;}
+.fl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
+.fla{color:#00c6ff;text-decoration:none;font-weight:700;padding:7px 14px;border:1px solid rgba(0,198,255,.3);border-radius:20px;transition:all .3s;}
+.fla:hover{background:rgba(0,198,255,.1);}
+.fadm{background:none;border:none;color:rgba(255,215,0,.3);font-size:.7rem;cursor:pointer;margin-top:12px;transition:all .3s;display:block;width:100%;}
+.fadm:hover{color:#ffd700;}
+
+/* ===== ADMIN ===== */
+#admin-page{background:#f0f4ff;min-height:100vh;}
+.adlw{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.adlb{background:#fff;border-radius:22px;padding:36px;width:100%;max-width:400px;box-shadow:0 16px 50px rgba(0,0,0,.1);}
+.adlb .logo{text-align:center;color:#ffd700;font-size:1.05rem;letter-spacing:3px;font-weight:900;margin-bottom:4px;}
+.adlb .sub{text-align:center;color:#8892b0;font-size:.8rem;margin-bottom:24px;}
+.qbtn{display:flex;align-items:center;gap:12px;background:rgba(255,215,0,.07);border:2px solid rgba(255,215,0,.28);border-radius:13px;padding:13px 16px;width:100%;margin-bottom:16px;cursor:pointer;transition:all .3s;}
+.qbtn:hover{background:rgba(255,215,0,.14);border-color:rgba(255,215,0,.55);}
+.qic{font-size:1.8rem;}.qrl{font-weight:800;font-size:.9rem;color:#cc9900;display:block;}.qds{font-size:.73rem;color:#8892b0;}
+.qsep{text-align:center;color:#8892b0;font-size:.78rem;margin:12px 0;position:relative;}
+.qsep::before,.qsep::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:#e4ecff;}
+.qsep::before{left:0;}.qsep::after{right:0;}
+.adhdr{background:linear-gradient(135deg,#0a0e1a,#112240);padding:0 22px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 3px 16px rgba(0,0,0,.3);}
+.adhl{color:#ffd700;font-size:.95rem;letter-spacing:2px;font-weight:900;}
+.adhr{display:flex;gap:9px;align-items:center;}
+.adnav{background:#fff;border-bottom:2px solid #e4ecff;display:flex;overflow-x:auto;position:sticky;top:58px;z-index:90;-webkit-overflow-scrolling:touch;}
+.ant{padding:13px 18px;font-weight:700;cursor:pointer;color:#8892b0;font-size:.83rem;white-space:nowrap;border-bottom:3px solid transparent;transition:all .3s;background:none;border-top:none;border-left:none;border-right:none;}
+.ant.active{color:#0072ff;border-bottom-color:#0072ff;background:#f8faff;}
+.ant:hover{color:#0072ff;background:#f8faff;}
+.adb{max-width:960px;margin:0 auto;padding:20px 14px;}
+.adsc{display:none;}.adsc.active{display:block;}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-bottom:20px;}
+.sc{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.05);border:2px solid #e4ecff;}
+.scn{font-size:2rem;font-weight:900;color:#0072ff;}.scl{color:#8892b0;font-size:.74rem;margin-top:3px;font-weight:600;}
+.adc{background:#fff;border-radius:16px;padding:20px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-bottom:18px;border:2px solid #e4ecff;}
+.adct{font-size:1.05rem;font-weight:700;color:#0a0e1a;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #f0f4ff;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.cb{background:#e4ecff;color:#0072ff;padding:2px 9px;border-radius:9px;font-size:.75rem;font-weight:700;margin-left:auto;}
+.urow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;margin-bottom:8px;background:#f8faff;border:1px solid #e4ecff;flex-wrap:wrap;transition:all .3s;}
+.urow:hover{border-color:#00c6ff;}
+.uav{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1rem;}
+.avo{background:linear-gradient(135deg,#ffd700,#cc9900);}.ava{background:linear-gradient(135deg,#0072ff,#00c6ff);}.avu{background:linear-gradient(135deg,#8892b0,#667088);}
+.ui{flex:1;min-width:130px;}.un{font-weight:700;font-size:.88rem;}.ue{color:#8892b0;font-size:.76rem;}.up{color:#555;font-size:.76rem;}.ud{color:#aab;font-size:.7rem;}
+.ur{padding:3px 10px;border-radius:20px;font-size:.71rem;font-weight:700;flex-shrink:0;}
+.ro{background:rgba(255,215,0,.14);color:#cc9900;border:1px solid rgba(255,215,0,.38);}
+.ra{background:rgba(0,114,255,.1);color:#0072ff;border:1px solid rgba(0,114,255,.28);}
+.ru{background:rgba(136,146,176,.1);color:#667;border:1px solid rgba(136,146,176,.28);}
+.uas{display:flex;gap:7px;flex-wrap:wrap;}
+.bpr{padding:5px 11px;font-size:.74rem;border-radius:7px;border:1px solid #0072ff;color:#0072ff;background:none;cursor:pointer;font-weight:700;transition:all .3s;}
+.bpr:hover{background:#0072ff;color:#fff;}
+.bde{padding:5px 11px;font-size:.74rem;border-radius:7px;border:1px solid #ff4d4d;color:#ff4d4d;background:none;cursor:pointer;font-weight:700;transition:all .3s;}
+.bde:hover{background:#ff4d4d;color:#fff;}
+.bx{padding:5px 9px;font-size:.74rem;border-radius:7px;border:1px solid #ff4d4d;color:#ff4d4d;background:none;cursor:pointer;transition:all .3s;}
+.bx:hover{background:#ff4d4d;color:#fff;}
+.or{padding:12px;border-radius:12px;margin-bottom:8px;background:#f8faff;border:1px solid #e4ecff;transition:all .3s;}
+.or:hover{border-color:#0072ff;}
+.ort{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;}
+.ou{font-weight:700;font-size:.85rem;}.opd{color:#0072ff;font-size:.82rem;font-weight:700;}.opr{color:#00a854;font-weight:900;font-size:.85rem;}.och{font-size:.76rem;color:#555;}
+.oti{color:#8892b0;font-size:.7rem;margin-top:4px;}
+.es{text-align:center;padding:32px;color:#8892b0;font-size:.87rem;}
+.es .ei{font-size:2rem;display:block;margin-bottom:10px;}
+.sb{width:100%;padding:10px 14px;border:2px solid #e4ecff;border-radius:11px;font-size:.88rem;margin-bottom:14px;transition:all .3s;}
+.sb:focus{outline:none;border-color:#0072ff;}
+
+/* PRODUIT EDIT */
+.perow{display:flex;align-items:center;gap:11px;padding:12px;border-radius:11px;margin-bottom:7px;background:#f8faff;border:1px solid #e4ecff;flex-wrap:wrap;}
+.pei{flex:1;min-width:130px;}.pen{font-weight:700;font-size:.86rem;}.pep{color:#0072ff;font-weight:700;font-size:.82rem;}
+.be{padding:6px 12px;font-size:.76rem;border-radius:7px;border:1px solid #0072ff;color:#0072ff;background:none;cursor:pointer;font-weight:700;transition:all .3s;}
+.be:hover{background:#0072ff;color:#fff;}
+
+/* TEST FILES ADMIN */
+.test-publish-card{background:#fff;border-radius:14px;border:2px solid #e4ecff;padding:16px;margin-bottom:12px;transition:all .3s;}
+.test-publish-card:hover{border-color:#00c6ff;}
+.tpc-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.tpc-icon{font-size:1.6rem;}.tpc-app{color:#0072ff;font-size:.78rem;font-weight:700;letter-spacing:1px;}.tpc-name{font-size:.92rem;font-weight:700;color:#1a1a2e;}
+.tpc-status{margin-left:auto;}
+.badge-active{background:rgba(0,230,118,.1);color:#00a854;border:1px solid rgba(0,230,118,.3);padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700;}
+.badge-inactive{background:rgba(136,146,176,.1);color:#8892b0;border:1px solid rgba(136,146,176,.3);padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700;}
+.tpc-body{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.tpc-body input{flex:1;min-width:160px;padding:9px 12px;border:2px solid #e4ecff;border-radius:9px;font-size:.85rem;}
+.tpc-body input:focus{outline:none;border-color:#0072ff;}
+.tpc-toggle{display:flex;align-items:center;gap:8px;}
+.toggle{position:relative;display:inline-block;width:46px;height:25px;}
+.toggle input{opacity:0;width:0;height:0;}
+.tslider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:25px;transition:.3s;}
+.tslider::before{content:'';position:absolute;width:19px;height:19px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.tslider{background:#00c6ff;}
+.toggle input:checked+.tslider::before{transform:translateX(21px);}
+.bpub{padding:9px 16px;background:linear-gradient(135deg,#00c6ff,#0072ff);border:none;border-radius:9px;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.bpub:hover{box-shadow:0 6px 18px rgba(0,114,255,.4);transform:translateY(-1px);}
+.bclr{padding:9px 14px;background:none;border:2px solid #ff4d4d;border-radius:9px;color:#ff4d4d;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.bclr:hover{background:#ff4d4d;color:#fff;}
+/* SERVER TEST ADMIN */
+.srv-pub-card{background:#fff;border-radius:14px;border:2px solid rgba(255,215,0,.3);padding:16px;margin-bottom:12px;transition:all .3s;}
+.srv-pub-card:hover{border-color:#ffd700;box-shadow:0 6px 20px rgba(255,215,0,.1);}
+.spc-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.spc-icon{font-size:1.6rem;}.spc-type{color:#cc9900;font-size:.78rem;font-weight:700;letter-spacing:1px;}.spc-name{font-size:.92rem;font-weight:700;color:#1a1a2e;}
+.spc-body{display:flex;flex-direction:column;gap:8px;}
+.spc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.spc-row label{font-size:.78rem;font-weight:700;color:#444;min-width:80px;}
+.spc-row input{flex:1;min-width:140px;padding:8px 12px;border:2px solid #e4ecff;border-radius:9px;font-size:.84rem;}
+.spc-row input:focus{outline:none;border-color:#0072ff;}
+/* SETTINGS */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:11px;background:#f8faff;border:1px solid #e4ecff;margin-bottom:9px;gap:10px;flex-wrap:wrap;}
+.sri{flex:1;min-width:150px;}.srl{font-weight:700;font-size:.88rem;color:#1a1a2e;}.srd{font-size:.76rem;color:#8892b0;margin-top:2px;}
+.srv{font-weight:700;color:#0072ff;font-size:.83rem;padding:0 6px;}
+.bse{padding:6px 14px;font-size:.78rem;border-radius:7px;border:1px solid #0072ff;color:#0072ff;background:none;cursor:pointer;font-weight:700;transition:all .3s;flex-shrink:0;}
+.bse:hover{background:#0072ff;color:#fff;}
+/* IEDIT OVERLAY */
+.iov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:2000;align-items:center;justify-content:center;padding:18px;}
+.iov.open{display:flex;}
+.ib{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:440px;box-shadow:0 22px 60px rgba(0,0,0,.22);animation:mi .3s ease;}
+.ib h3{font-size:1.1rem;font-weight:700;color:#0a0e1a;margin-bottom:16px;}
+.efg{margin-bottom:13px;}.efg label{display:block;font-size:.78rem;font-weight:700;color:#444;margin-bottom:5px;}
+.efg input,.efg textarea,.efg select{width:100%;padding:10px 13px;border:2px solid #e4ecff;border-radius:9px;font-size:.88rem;transition:all .3s;}
+.efg input:focus,.efg textarea:focus,.efg select:focus{outline:none;border-color:#0072ff;}
+.efg textarea{resize:vertical;min-height:80px;}
+.bsv{width:100%;padding:12px;background:linear-gradient(135deg,#00c6ff,#0072ff);border:none;border-radius:11px;color:#fff;font-size:.92rem;font-weight:700;cursor:pointer;transition:all .3s;margin-bottom:8px;}
+.bsv:hover{box-shadow:0 7px 22px rgba(0,114,255,.38);transform:translateY(-1px);}
+.bcl{width:100%;padding:10px;background:none;border:2px solid #e4ecff;border-radius:11px;color:#8892b0;font-size:.88rem;cursor:pointer;transition:all .3s;}
+.bcl:hover{border-color:#8892b0;}
+@media(max-width:560px){.pgrid,.test-grid,.srv-test-grid,.srv-pub-card,.test-publish-card{grid-template-columns:1fr;}.mgrid{grid-template-columns:1fr;}.sgrid{grid-template-columns:1fr 1fr;}.adhl{font-size:.75rem;}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="loading"><div class="spin"></div></div>
+<!-- INPUT FICHIER GLOBAL — placé dans le HTML pour fonctionner sur tous les Android -->
+<input type="file" id="gfi" accept="*/*" style="position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;"/>
+
+<!-- ============================================================ LANDING -->
+<div id="landing" class="page">
+  <div class="l-badge">🇨🇲 CAMEROUN · FREESURFTECH</div>
+  <div class="l-title">FREE SURF</div>
+  <div class="l-sub">BY IMRAN</div>
+  <div class="l-tag">Connexion rapide &amp; sécurisée</div>
+  <div class="l-line"></div>
+  <div class="l-btns">
+    <button class="bg" onclick="gotoAuth('register')">✨ S'inscrire</button>
+    <button class="bgo" onclick="gotoAuth('login')">🔑 Se Connecter</button>
+  </div>
+</div>
+
+<!-- ============================================================ AUTH -->
+<div id="auth" class="page">
+  <div class="ab">
+    <div class="at"><h2>🛡️ FREESURFTECH 🇨🇲</h2><p>Espace personnel sécurisé</p></div>
+    <div class="tabs">
+      <button class="tab active" id="tr" onclick="switchTab('r')">📝 S'inscrire</button>
+      <button class="tab" id="tl" onclick="switchTab('l')">🔑 Se Connecter</button>
+    </div>
+    <div id="fr" class="af active">
+      <div class="fg"><label>👤 Nom Complet</label><input type="text" id="rN" placeholder="Votre nom complet"/></div>
+      <div class="fg"><label>📧 Email</label><input type="email" id="rE" placeholder="votre@email.com"/></div>
+      <div class="fg"><label>📱 Numéro</label><input type="tel" id="rP" placeholder="6XXXXXXXX"/></div>
+      <div class="fg"><label>🔐 Mot de Passe (8 chiffres)</label><input type="password" id="rM" placeholder="Ex: 12345678" maxlength="8" inputmode="numeric"/>
+        <div class="hint">⚠️ Exactement 8 chiffres</div></div>
+      <div class="fg"><label>🔐 Confirmer</label><input type="password" id="rM2" placeholder="Répétez" maxlength="8" inputmode="numeric"/></div>
+      <button class="ba" onclick="doReg()">✅ Créer Mon Compte</button>
+      <div id="rm" class="msg"></div>
+    </div>
+    <div id="fl" class="af">
+      <div class="fg"><label>👤 Nom Complet</label><input type="text" id="lN" placeholder="Votre nom complet"/></div>
+      <div class="fg"><label>📧 Email</label><input type="email" id="lE" placeholder="votre@email.com"/></div>
+      <div class="fg"><label>📱 Numéro</label><input type="tel" id="lP" placeholder="6XXXXXXXX"/></div>
+      <div class="fg"><label>🔐 Mot de Passe</label><input type="password" id="lM" placeholder="Vos 8 chiffres" maxlength="8" inputmode="numeric"/></div>
+      <button class="ba" onclick="doLog()">🚀 Se Connecter</button>
+      <div id="lm" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MAIN -->
+<div id="main" class="page">
+  <header class="hdr">
+    <div class="hi">
+      <div class="hlogo">FREESURFTECH 🇨🇲</div>
+      <div id="hAv" class="pavatar" onclick="openProf()">?</div>
+    </div>
+  </header>
+  <div class="wban">
+    <span class="we">🎁</span>
+    <div class="wt">BIENVENUE <span id="wN"></span></div>
+    <div class="ws" id="wS">Choisissez votre service 👇</div>
+  </div>
+  <div class="pnav">
+    <button class="ptab active" onclick="showP('fichier',this)">🗂️ FICHIER</button>
+    <button class="ptab" onclick="showP('serveur',this)">🧑‍💻 SERVEUR</button>
+    <button class="ptab" onclick="showP('formation',this)">📱 FORMATION</button>
+    <button class="ptab" onclick="showP('test',this)">🆓 FICHIER TEST</button>
+    <button class="ptab" onclick="showP('srvtest',this)">🧪 SERVEUR TEST</button>
+  </div>
+  <div id="s-fichier" class="ps active"><div class="stit">🗂️ FICHIERS VPN</div><div class="pgrid" id="g-fichier"></div></div>
+  <div id="s-serveur" class="ps"><div class="stit">🧑‍💻 SERVEURS VPN</div><div class="pgrid" id="g-serveur"></div></div>
+  <div id="s-formation" class="ps"><div class="stit">📱 FORMATIONS</div><div class="pgrid" id="g-formation"></div></div>
+  <div id="s-test" class="ps">
+    <div class="stit">🆓 FICHIERS VPN TEST — 5 JOURS GRATUITS</div>
+    <div class="test-grid" id="g-test"></div>
+  </div>
+  <div id="s-srvtest" class="ps">
+    <div class="stit">🧪 SERVEURS TEST GRATUITS</div>
+    <div class="srv-test-grid" id="g-srvtest"></div>
+  </div>
+  <footer class="ft">
+    <div class="fl">
+      <a href="https://wa.me/237687935455" target="_blank" class="fla">💬 WhatsApp</a>
+      <a href="https://t.me/IMRANTECH237" target="_blank" class="fla">✈️ Telegram</a>
+    </div>
+    <p>© 2025 FREESURFTECH · FREE SURF BY IMRAN 🇨🇲</p>
+    <button class="fadm" onclick="goAdmin()">⚙ Administration</button>
+  </footer>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="prof-ov" id="profOv" onclick="if(event.target===this)closeProfModal()">
+  <div class="prof-box">
+    <div class="prof-head">
+      <div class="prof-av-big" id="pAvBig">?</div>
+      <div class="prof-name" id="pName">—</div>
+      <div class="prof-role" id="pRole"></div>
+    </div>
+    <div class="prof-body">
+      <div class="prof-row"><span class="prof-row-ic">📧</span><div class="prof-row-info"><div class="pl">Email</div><div class="pv" id="pEmail">—</div></div></div>
+      <div class="prof-row"><span class="prof-row-ic">📱</span><div class="prof-row-info"><div class="pl">Numéro</div><div class="pv" id="pPhone">—</div></div></div>
+      <div class="prof-row"><span class="prof-row-ic">🛒</span><div class="prof-row-info"><div class="pl">Mes Commandes</div><div class="pv" id="pOrders">0 commande(s)</div></div></div>
+      <div class="prof-date" id="pDate"></div>
+      <button class="prof-logout" onclick="doOut()">⏏ Se Déconnecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ ADMIN -->
+<div id="admin-page" class="page">
+  <div id="adl" class="adlw">
+    <div class="adlb">
+      <div class="logo">⚙️ ADMINISTRATION</div>
+      <div class="sub">FREESURFTECH — Panneau Propriétaire</div>
+      <div id="qac"></div>
+      <div id="qsep" style="display:none" class="qsep">ou entrez le mot de passe</div>
+      <div class="fg"><label>🔐 Mot de Passe</label><input type="password" id="aP" placeholder="Mot de passe secret" onkeydown="if(event.key==='Enter')doAL()"/></div>
+      <button class="ba" onclick="doAL()" style="background:linear-gradient(135deg,#ffd700,#cc9900);color:#0a0e1a;margin-bottom:10px;">🔓 Accéder</button>
+      <div id="am" class="msg"></div>
+      <button onclick="showPage('main')" style="width:100%;margin-top:8px;padding:11px;background:none;border:2px solid #e4ecff;border-radius:11px;cursor:pointer;color:#8892b0;font-size:.85rem;">← Retour</button>
+    </div>
+  </div>
+  <div id="add" style="display:none">
+    <div class="adhdr">
+      <div class="adhl">⚙️ FREESURFTECH ADMIN</div>
+      <div class="adhr">
+        <div id="rb" class="ur ro" style="font-size:.7rem;padding:3px 10px;">👑 Propriétaire</div>
+        <button class="blog" onclick="showPage('main')">← Site</button>
+      </div>
+    </div>
+    <nav class="adnav">
+      <button class="ant active" onclick="showAS('tb',this)">📊 Tableau</button>
+      <button class="ant" onclick="showAS('mb',this)">👥 Membres</button>
+      <button class="ant" onclick="showAS('cm',this)">🛒 Commandes</button>
+      <button class="ant" onclick="showAS('pd',this)">✏️ Produits</button>
+      <button class="ant" onclick="showAS('tf',this)">🆓 Test Fichiers</button>
+      <button class="ant" onclick="showAS('ts',this)">🧪 Test Serveurs</button>
+      <button class="ant" onclick="showAS('st',this)">⚙️ Paramètres</button>
+    </nav>
+    <div class="adb">
+      <!-- TABLEAU -->
+      <div id="a-tb" class="adsc active">
+        <div class="sgrid">
+          <div class="sc"><div class="scn" id="su">0</div><div class="scl">👤 Membres</div></div>
+          <div class="sc"><div class="scn" id="sa">0</div><div class="scl">⭐ Admins</div></div>
+          <div class="sc"><div class="scn" id="so">0</div><div class="scl">🛒 Commandes</div></div>
+          <div class="sc"><div class="scn" id="st2">0</div><div class="scl">📅 Aujourd'hui</div></div>
+        </div>
+        <div class="adc"><div class="adct">🛒 Dernières Commandes</div><div id="dbo"></div></div>
+        <div class="adc"><div class="adct">👤 Derniers Membres</div><div id="dbu"></div></div>
+      </div>
+      <!-- MEMBRES -->
+      <div id="a-mb" class="adsc">
+        <div class="adc">
+          <div class="adct">👥 Membres <span class="cb" id="cntU">0</span></div>
+          <input class="sb" placeholder="🔍 Rechercher..." oninput="filterU(this.value)"/>
+          <div id="ulist"></div>
+        </div>
+      </div>
+      <!-- COMMANDES -->
+      <div id="a-cm" class="adsc">
+        <div class="adc">
+          <div class="adct">🛒 Commandes <span class="cb" id="cntO">0</span></div>
+          <input class="sb" placeholder="🔍 Rechercher..." oninput="filterO(this.value)"/>
+          <div id="olist"></div>
+        </div>
+      </div>
+      <!-- PRODUITS -->
+      <div id="a-pd" class="adsc">
+        <div class="adc"><div class="adct">🗂️ Fichiers VPN</div><div id="ep-f"></div></div>
+        <div class="adc"><div class="adct">🧑‍💻 Serveurs VPN</div><div id="ep-s"></div></div>
+        <div class="adc"><div class="adct">📱 Formations</div><div id="ep-fm"></div></div>
+      </div>
+
+      <!-- TEST FICHIERS -->
+      <div id="a-tf" class="adsc">
+        <div class="adc">
+          <div class="adct">🆓 Publier des Fichiers VPN TEST — 5 Jours</div>
+          <p style="font-size:.82rem;color:#8892b0;margin-bottom:16px;">Activez le test pour une application, collez le lien du fichier de config. Le client a accès pendant 5 jours.</p>
+          <div id="tf-list"></div>
+          <button class="bsv" style="margin-top:10px;" onclick="saveAllTests()">💾 Enregistrer tous les tests</button>
+        </div>
+      </div>
+
+      <!-- TEST SERVEURS -->
+      <div id="a-ts" class="adsc">
+        <div class="adc">
+          <div class="adct">🧪 Publier des Serveurs TEST</div>
+          <p style="font-size:.82rem;color:#8892b0;margin-bottom:16px;">Publiez les infos de connexion pour les serveurs test MTN Slow DNS et les deux UDP.</p>
+          <div id="ts-list"></div>
+          <button class="bsv" style="margin-top:10px;" onclick="saveAllSrvTests()">💾 Enregistrer les serveurs test</button>
+        </div>
+      </div>
+
+      <!-- PARAMÈTRES -->
+      <div id="a-st" class="adsc">
+        <div class="adc">
+          <div class="adct">⚙️ Paramètres</div>
+          <div class="srow"><div class="sri"><div class="srl">💬 Numéro WhatsApp</div><div class="srd">Contact pour commandes</div></div><div class="srv" id="dwa">+237687935455</div><button class="bse" onclick="openSet('wa')">✏️</button></div>
+          <div class="srow"><div class="sri"><div class="srl">✈️ Username Telegram</div><div class="srd">Telegram pour commandes</div></div><div class="srv" id="dtg">@IMRANTECH237</div><button class="bse" onclick="openSet('tg')">✏️</button></div>
+          <div class="srow"><div class="sri"><div class="srl">🔐 Mot de Passe Admin</div><div class="srd">Mot de passe du panneau</div></div><div class="srv">••••••••</div><button class="bse" onclick="openSet('pass')">✏️</button></div>
+          <div class="srow" style="border:2px solid rgba(255,77,77,.2);background:rgba(255,77,77,.03);">
+            <div class="sri"><div class="srl" style="color:#ff4d4d;">🗑️ Réinitialiser</div><div class="srd" style="color:#ff7a7a;">Supprimer membres et commandes</div></div>
+            <button class="bde" onclick="resetAll()">⚠️ Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ ORDER MODAL -->
+<div class="ov" id="ordOv">
+  <div class="mod">
+    <div class="mh">
+      <div><h3>🛒 COMMANDER</h3><p>Choisissez votre canal</p></div>
+      <button class="mc" onclick="closeOrd()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="mpc">
+        <div class="mpn" id="mpn"></div>
+        <div class="mgrid" id="mdt"></div>
+        <div class="mp" id="mpr"></div>
+      </div>
+      <div class="sl2">📩 Message automatique :</div>
+      <div class="amsg" id="mmsg"></div>
+      <div class="sl2" style="margin-top:16px;">📲 Commander via :</div>
+      <div class="obtns">
+        <button class="owb" id="owb">💬 WhatsApp — Message pré-rempli</button>
+        <button class="otb" id="otb">✈️ Telegram — Message copié</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ IEDIT OVERLAY -->
+<div class="iov" id="iov">
+  <div class="ib">
+    <h3 id="ith">Modifier</h3>
+    <div id="ibd"></div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// CONFIG
+// ================================================================
+const DEF_PASS="IMRANTECH2025";
+const DEF_WA="237687935455";
+const DEF_TG="IMRANTECH237";
+
+function cfg(){return JSON.parse(localStorage.getItem('fst_cfg')||'null')||{wa:DEF_WA,tg:DEF_TG,pass:DEF_PASS};}
+function saveCfg(c){localStorage.setItem('fst_cfg',JSON.stringify(c));}
+
+// ================================================================
+// PRODUITS
+// ================================================================
+const DF={
+  f:[
+    {id:"f1",ic:"📱",ap:"SSH CUSTOM",nm:"MTN 250 MB/Jour",dt:{Réseau:"MTN",Données:"250 MB/J",Durée:"30 J",OS:"Android"},pr:"550 FCFA"},
+    {id:"f2",ic:"🇨🇲",ap:"SSH CUSTOM",nm:"CAMTEL ILLIMITÉ",dt:{Réseau:"CAMTEL",Données:"Illimité",Durée:"30 J",OS:"Android"},pr:"1050 FCFA"},
+    {id:"f3",ic:"📱",ap:"HA TUNNEL",nm:"MTN 250 MB/Jour",dt:{Réseau:"MTN",Données:"250 MB/J",Durée:"30 J",OS:"Android"},pr:"550 FCFA"},
+    {id:"f4",ic:"📱",ap:"NPV TUNNEL",nm:"MTN 250 MB/Jour",dt:{Réseau:"MTN",Données:"250 MB/J",Durée:"30 J",OS:"Android & iPhone"},pr:"550 FCFA"},
+    {id:"f5",ic:"⚡",ap:"HTTP CUSTOM",nm:"CAMTEL ILLIMITÉ ULTRA RAPIDE",dt:{Réseau:"CAMTEL",Données:"Illimité ⚡",Durée:"30 J",OS:"Android"},pr:"1500 FCFA"},
+    {id:"f6",ic:"📱",ap:"SOCKSIP",nm:"MTN 250 MB/Jour",dt:{Réseau:"MTN",Données:"250 MB/J",Durée:"30 J",OS:"Android"},pr:"550 FCFA"}
+  ],
+  s:[
+    {id:"s1",ic:"🖥️",ap:"SERVEUR SSH",nm:"MTN 250MB/J — 100 Personnes",
+     dt:{Réseau:"MTN Cameroun",Capacité:"100 Personnes",Données:"250 MB/Jour",Durée:"30 Jours"},pr:"1500 FCFA"},
+    {id:"s2",ic:"🐢",ap:"SLOW DNS",nm:"CAMTEL ILLIMITÉ 🇨🇲",
+     dt:{Réseau:"CAMTEL",Données:"Illimité",Durée:"30 Jours",Type:"Slow DNS"},pr:"1000 FCFA"},
+    {id:"s3",ic:"🔥",ap:"UDP HTTPS CUSTOM",nm:"CAMTEL ILLIMITÉ ⚡",
+     dt:{Réseau:"CAMTEL",Données:"Illimité ⚡",Durée:"30 Jours",Type:"UDP HTTPS"},pr:"1500 FCFA"},
+    {id:"s4",ic:"🇨🇲",ap:"UDP ZIVPN",nm:"CAMTEL ILLIMITÉ",
+     dt:{Réseau:"CAMTEL",Données:"Illimité",Durée:"30 Jours",Type:"UDP ZIVPN"},pr:"1500 FCFA"}
+  ],
+  fm:[
+    {id:"fm1",ic:"🤖",ap:"BOT WHATSAPP",nm:"Créer un Bot en 30 Minutes",dt:{Durée:"30 min",Plateforme:"Telegram",Type:"Vidéo",Accès:"Immédiat"},pr:"1500 FCFA"},
+    {id:"fm2",ic:"📺",ap:"CANAL+ GRATUIT",nm:"Toutes Chaînes à Vie",dt:{Durée:"5 min",Type:"Formation",Accès:"Immédiat",Validité:"À Vie"},pr:"1500 FCFA"},
+    {id:"fm3",ic:"📁",ap:"FICHIER VPN",nm:"SSH / HA / SocksIP / NPV / HTTPS",dt:{Apps:"Multiple",Type:"Formation",Accès:"Immédiat",OS:"Android"},pr:"1500 FCFA"},
+    {id:"fm4",ic:"⚡",ap:"DARK TUNNEL",nm:"MTN ILLIMITÉ — Tous Pays",dt:{Réseau:"MTN",Données:"Illimité ⚡",Couverture:"Tous Pays",Accès:"Bot TG"},pr:"1500 FCFA"}
+  ]
+};
+function getP(k){try{const s=localStorage.getItem('fst_p_'+k);return s?JSON.parse(s):DF[k];}catch(e){return DF[k];}}
+function saveP(k,d){localStorage.setItem('fst_p_'+k,JSON.stringify(d));}
+
+// ================================================================
+// TEST FILES CONFIG
+// ================================================================
+const TEST_APPS=[
+  {id:"t1",ic:"📱",ap:"SSH CUSTOM",nm:"MTN 5 Jours",net:"MTN Cameroun"},
+  {id:"t2",ic:"📱",ap:"HA TUNNEL",nm:"MTN 5 Jours",net:"MTN Cameroun"},
+  {id:"t3",ic:"📱",ap:"NPV TUNNEL",nm:"MTN 5 Jours",net:"MTN Cameroun"},
+  {id:"t4",ic:"📱",ap:"SOCKSIP",nm:"MTN 5 Jours",net:"MTN Cameroun"},
+  {id:"t5",ic:"🇨🇲",ap:"HTTP CUSTOM",nm:"CAMTEL 5 Jours",net:"CAMTEL"},
+  {id:"t6",ic:"🇨🇲",ap:"SSH CUSTOM",nm:"CAMTEL 5 Jours",net:"CAMTEL"}
+];
+// Server tests config
+const SRV_TESTS=[
+  {id:"sv1",ic:"🖥️",type:"SERVEUR SSH",nm:"MTN SSH TEST — 100 Personnes",net:"MTN Cameroun",
+   fields:["USERNAME SSH","PASSWORD","HOST","PORT"]},
+  {id:"sv2",ic:"🐢",type:"SLOW DNS",nm:"CAMTEL SLOW DNS TEST",net:"CAMTEL",
+   fields:["USERNAME","PASSWORD","HOST","PORT","DNS","NS","PUB KEY"]},
+  {id:"sv3",ic:"🔥",type:"UDP HTTPS CUSTOM",nm:"CAMTEL UDP HTTPS TEST",net:"CAMTEL",
+   fields:["HOST","PORT","UUID / Token","Remarque"]},
+  {id:"sv4",ic:"🇨🇲",type:"UDP ZIVPN",nm:"CAMTEL UDP ZIVPN TEST",net:"CAMTEL",
+   fields:["HOST","PORT","UUID / Token","Remarque"]}
+];
+
+function getTests(){try{return JSON.parse(localStorage.getItem('fst_tests')||'[]');}catch(e){return[];}}
+function saveTests(d){localStorage.setItem('fst_tests',JSON.stringify(d));}
+function getSrvTests(){try{return JSON.parse(localStorage.getItem('fst_srvtests')||'[]');}catch(e){return[];}}
+function saveSrvTests(d){localStorage.setItem('fst_srvtests',JSON.stringify(d));}
+
+// ================================================================
+// STORAGE
+// ================================================================
+function getU(){try{return JSON.parse(localStorage.getItem('fst_u')||'[]');}catch(e){return[];}}
+function saveU(u){localStorage.setItem('fst_u',JSON.stringify(u));}
+function getO(){try{return JSON.parse(localStorage.getItem('fst_o')||'[]');}catch(e){return[];}}
+function saveO(o){localStorage.setItem('fst_o',JSON.stringify(o));}
+function getCur(){try{return JSON.parse(localStorage.getItem('fst_c')||'null');}catch(e){return null;}}
+function setCur(u){localStorage.setItem('fst_c',u?JSON.stringify(u):'null');}
+
+// ================================================================
+// AUTO LOGIN — décide quelle page afficher au démarrage
+// ================================================================
+(function(){
+  function hideLd(){ const l=document.getElementById('loading'); if(l) l.classList.add('hide'); setTimeout(()=>{if(l)l.style.display='none';},400); }
+  const c=getCur();
+  if(c){
+    const u=getU().find(u=>u.id===c.id);
+    if(u){ setCur(u); showPage('main'); hideLd(); return; }
+  }
+  // Pas connecté → landing
+  showPage('landing');
+  hideLd();
+})();
+
+// ================================================================
+// PAGES
+// ================================================================
+function showPage(id){
+  // Bloque le retour sur landing/auth si déjà connecté
+  if((id==='landing'||id==='auth') && getCur()) return;
+  document.querySelectorAll('.page').forEach(p=>{ p.classList.remove('active'); p.scrollTop=0; });
+  const el=document.getElementById(id);
+  el.classList.add('active');
+  el.scrollTop=0;
+  if(id==='main')initMain();
+  if(id==='admin-page')initAdmL();
+}
+function gotoAuth(t){showPage('auth');switchTab(t);}
+function switchTab(t){
+  ['r','l'].forEach(x=>{
+    document.getElementById('t'+x).classList.toggle('active',x===t);
+    document.getElementById('f'+x).classList.toggle('active',x===t);
+  });
+}
+// ================================================================
+// REGISTER
+// ================================================================
+function doReg(){
+  const n=gv('rN'),e=gv('rE').toLowerCase(),p=gv('rP'),m=gv('rM'),m2=gv('rM2');
+  const el=document.getElementById('rm');el.className='msg';
+  if(!n||!e||!p||!m||!m2)return sm(el,'err','⚠️ Remplissez tous les champs !');
+  if(!/^\d{8}$/.test(m))return sm(el,'err','🔐 Exactement 8 chiffres !');
+  if(m!==m2)return sm(el,'err','❌ Mots de passe différents !');
+  const users=getU();
+  if(users.find(u=>u.email===e))return sm(el,'err','📧 Email déjà utilisé !');
+  const nu={id:Date.now().toString(),name:n,email:e,phone:p,pass:btoa(m),
+    role:users.length===0?'owner':'user',createdAt:new Date().toISOString()};
+  users.push(nu);saveU(users);setCur(nu);
+  sm(el,'ok','✅ Compte créé ! Redirection...');
+  setTimeout(()=>{ showPage('main'); },1300);
+}
+// ================================================================
+// LOGIN
+// ================================================================
+function doLog(){
+  const n=gv('lN'),e=gv('lE').toLowerCase(),p=gv('lP'),m=gv('lM');
+  const el=document.getElementById('lm');el.className='msg';
+  if(!n||!e||!p||!m)return sm(el,'err','⚠️ Remplissez tous les champs !');
+  const u=getU().find(u=>u.email===e&&u.name.trim().toLowerCase()===n.trim().toLowerCase()&&u.phone===p&&atob(u.pass)===m);
+  if(!u)return sm(el,'err','❌ Informations incorrectes !');
+  setCur(u);sm(el,'ok','✅ Connexion réussie !');
+  setTimeout(()=>{ showPage('main'); },1200);
+}
+// ================================================================
+// LOGOUT
+// ================================================================
+function doOut(){
+  setCur(null);
+  document.querySelectorAll('.page').forEach(p=>{ p.classList.remove('active'); p.scrollTop=0; });
+  const ld=document.getElementById('landing');
+  ld.classList.add('active'); ld.scrollTop=0;
+  toast('👋 À bientôt !');
+}
+// ================================================================
+// MAIN
+// ================================================================
+function initMain(){
+  const u=getCur();if(!u){showPage('auth');switchTab('l');return;}
+  const letter=u.name.charAt(0).toUpperCase();
+  document.getElementById('hAv').textContent=letter;
+  document.getElementById('wN').textContent=u.name.toUpperCase()+' 🎉';
+  const ws=document.getElementById('wS');
+  if(u.role==='owner'||u.role==='admin'){
+    ws.innerHTML=`${u.role==='owner'?'👑 Propriétaire':'⭐ Admin'} — <button onclick="goAdmin()" style="background:none;border:none;color:#ffd700;cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:underline;">⚙️ Panneau Admin</button>`;
+  }else ws.textContent='Choisissez votre service 👇';
+  renderG('g-fichier',getP('f'));
+  renderG('g-serveur',getP('s'));
+  renderG('g-formation',getP('fm'));
+  renderTests();
+  renderSrvTests();
+}
+// ================================================================
+// RENDER GRID
+// ================================================================
+function renderG(cid,items){
+  const c=document.getElementById(cid);if(!c)return;
+  c.innerHTML=items.map((it,i)=>`
+    <div class="pc" style="animation:cardIn .4s ease ${i*.06}s both" onclick="openOrd('${it.id}')">
+      <div class="pch"><div class="pcic">${it.ic}</div><div><div class="pcap">${it.ap}</div><div class="pcnm">${it.nm}</div></div></div>
+      <div class="pcb">
+        <div class="pcbg">✅ Disponible</div>
+        ${Object.entries(it.dt).map(([k,v])=>`<div class="pcr"><span class="l">${k}</span><span class="v">${v}</span></div>`).join('')}
+        <div class="pcp">${it.pr}<small> / mois</small></div>
+        <button class="bwa" onclick="event.stopPropagation();openOrd('${it.id}')">💬 WhatsApp</button>
+        <button class="btg" onclick="event.stopPropagation();openOrd('${it.id}')">✈️ Telegram</button>
+      </div>
+    </div>`).join('');
+}
+
+// ================================================================
+// RENDER TESTS (public view)
+// ================================================================
+function renderTests(){
+  const c=document.getElementById('g-test');if(!c)return;
+  const tests=getTests();
+  const active=TEST_APPS.map(app=>{
+    const t=tests.find(t=>t.id===app.id);
+    const fd=getFileData(app.id);
+    return t&&t.active&&fd?{...app,...t,fd}:null;
+  }).filter(Boolean);
+  if(active.length===0){
+    c.innerHTML=`<div style="grid-column:1/-1"><div class="no-test"><span class="ei">🔔</span>Aucun fichier test disponible pour le moment.<br>Revenez bientôt !</div></div>`;
+    return;
+  }
+  c.innerHTML=active.map(t=>{
+    const pub=new Date(t.publishedAt||Date.now());
+    const exp=new Date(pub.getTime()+5*24*60*60*1000);
+    const now=new Date();
+    const daysLeft=Math.max(0,Math.ceil((exp-now)/(1000*60*60*24)));
+    const expired=daysLeft===0;
+    return `<div class="tcard">
+      <div class="tcard-head"><span style="font-size:1.8rem">${t.ic}</span><div><div class="tcard-app">${t.ap}</div><div class="tcard-name">${t.nm}</div></div></div>
+      <div class="tcard-body">
+        <div class="tcard-timer" style="${expired?'background:rgba(255,77,77,.08);border-color:rgba(255,77,77,.3)':''}">
+          <div class="days" style="${expired?'color:#ff4d4d':''}">${expired?'EXPIRÉ':daysLeft+' JOURS'}</div>
+          <div class="label">${expired?'Ce test a expiré':'Restants pour le test'}</div>
+        </div>
+        <div class="tcard-expire">Expire le : <span>${exp.toLocaleDateString('fr-FR')}</span></div>
+        <div class="tcard-network">📶 Réseau : ${t.net}</div>
+        ${!expired?`<a href="${t.fd.data}" download="${t.fd.name}" style="text-decoration:none">
+          <button class="btest">📥 Télécharger le Fichier TEST</button>
+        </a>`:`<button class="btest" disabled style="opacity:.5;cursor:not-allowed;">⛔ Fichier Expiré</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSrvTests(){
+  const c=document.getElementById('g-srvtest');if(!c)return;
+  const srvs=getSrvTests();
+  const active=SRV_TESTS.map(app=>{
+    const s=srvs.find(s=>s.id===app.id);
+    return s&&s.active?{...app,...s}:null;
+  }).filter(Boolean);
+  if(active.length===0){
+    c.innerHTML=`<div style="grid-column:1/-1"><div class="no-test"><span class="ei">🔔</span>Aucun serveur test disponible pour le moment.</div></div>`;
+    return;
+  }
+  c.innerHTML=active.map(s=>`
+    <div class="srvcard">
+      <div class="srvcard-head">
+        <span class="srv-icon">${s.ic}</span>
+        <div><div class="srv-type">${s.type}</div><div class="srv-name">${s.nm}</div></div>
+      </div>
+      <div class="srvcard-body">
+        <div class="srv-badge">🧪 TEST GRATUIT</div>
+        <div class="srv-row"><span class="sl">Réseau</span><span class="sv">${s.net}</span></div>
+        ${(s.fields||[]).map((f,i)=>{
+          const val=s.vals&&s.vals[i]?s.vals[i]:'—';
+          return val!=='—'?`<div class="srv-row">
+            <span class="sl">${f}</span>
+            <span class="sv" style="word-break:break-all;user-select:all;cursor:pointer;color:#0072ff;"
+              onclick="copyVal('${val}','${f}')">${val} 📋</span>
+          </div>`:'';
+        }).join('')}
+        ${s.note?`<div style="background:#fff8e1;border-radius:9px;padding:10px;font-size:.82rem;
+          color:#7a5c00;margin-top:10px;border-left:3px solid #ffd700;">⚠️ ${s.note}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ================================================================
+// PROMO TABS
+// ================================================================
+function showP(id,btn){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ps').forEach(s=>s.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('s-'+id).classList.add('active');
+}
+
+// ================================================================
+// ORDER MODAL
+// ================================================================
+function openOrd(id){
+  const all=[...getP('f'),...getP('s'),...getP('fm')];
+  const p=all.find(x=>x.id===id);if(!p)return;
+  const u=getCur();
+  const msg=`SALUT IMRAN TECH, JE VEUX ${p.ap} — ${p.nm} À ${p.pr} 💸. Envoyez-moi le mode de paiement svp 🙏`;
+  document.getElementById('mpn').textContent=`${p.ic} ${p.ap} — ${p.nm}`;
+  document.getElementById('mdt').innerHTML=Object.entries(p.dt).map(([k,v])=>`<div class="md"><div class="dl">${k}</div><div class="dv">${v}</div></div>`).join('');
+  document.getElementById('mpr').innerHTML=`${p.pr}<small> / mois</small>`;
+  document.getElementById('mmsg').textContent=msg;
+  document.getElementById('owb').onclick=()=>sendOrd('wa',msg,p,u);
+  document.getElementById('otb').onclick=()=>sendOrd('tg',msg,p,u);
+  document.getElementById('ordOv').classList.add('open');
+}
+function closeOrd(){document.getElementById('ordOv').classList.remove('open');}
+document.getElementById('ordOv').onclick=function(e){if(e.target===this)closeOrd();};
+function sendOrd(ch,msg,prod,u){
+  const os=getO();
+  os.push({id:Date.now().toString(),userId:u?u.id:'guest',userName:u?u.name:'Visiteur',
+    productId:prod.id,productName:`${prod.ap} — ${prod.nm}`,price:prod.pr,channel:ch,createdAt:new Date().toISOString()});
+  saveO(os);
+  const s=cfg();const enc=encodeURIComponent(msg);
+  if(ch==='wa'){window.open(`https://wa.me/${s.wa}?text=${enc}`,'_blank');closeOrd();toast('💬 WhatsApp ouvert — message pré-rempli !');}
+  else{navigator.clipboard.writeText(msg).catch(()=>{});window.open(`https://t.me/${s.tg}`,'_blank');closeOrd();toast('✈️ Telegram ouvert — message copié !');}
+}
+
+// ================================================================
+// ADMIN
+// ================================================================
+function goAdmin(){showPage('admin-page');}
+function initAdmL(){
+  document.getElementById('adl').style.display='flex';
+  document.getElementById('add').style.display='none';
+  document.getElementById('am').className='msg';
+  document.getElementById('aP').value='';
+  const c=getCur();const qa=document.getElementById('qac');const qs=document.getElementById('qsep');
+  if(c&&(c.role==='owner'||c.role==='admin')){
+    qa.innerHTML=`<button class="qbtn" onclick="enterAdmin('${c.role}')">
+      <span class="qic">${c.role==='owner'?'👑':'⭐'}</span>
+      <span><span class="qrl">${c.role==='owner'?'👑 Propriétaire':'⭐ Administrateur'}</span><span class="qds">Connecté : ${c.name} — Cliquez pour entrer</span></span>
+    </button>`;
+    qs.style.display='block';
+  }else{qa.innerHTML='';qs.style.display='none';}
+}
+function doAL(){
+  const p=document.getElementById('aP').value;const m=document.getElementById('am');m.className='msg';
+  if(p===cfg().pass||p===DEF_PASS)enterAdmin('owner');
+  else sm(m,'err','❌ Mot de passe incorrect !');
+}
+function enterAdmin(role){
+  document.getElementById('adl').style.display='none';
+  document.getElementById('add').style.display='block';
+  const rb=document.getElementById('rb');
+  rb.textContent=role==='owner'?'👑 Propriétaire':'⭐ Admin';
+  rb.className=role==='owner'?'ur ro':'ur ra';
+  const s=cfg();
+  document.getElementById('dwa').textContent='+'+s.wa;
+  document.getElementById('dtg').textContent='@'+s.tg;
+  loadTb();
+}
+function showAS(id,btn){
+  document.querySelectorAll('.ant').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.adsc').forEach(s=>s.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('a-'+id).classList.add('active');
+  if(id==='mb')loadMb();
+  if(id==='cm')loadCm();
+  if(id==='pd')loadPd();
+  if(id==='tf')loadTF();
+  if(id==='ts')loadTS();
+}
+
+// TABLEAU
+function loadTb(){
+  const us=getU();const os=getO();const td=new Date().toDateString();
+  document.getElementById('su').textContent=us.length;
+  document.getElementById('sa').textContent=us.filter(u=>u.role==='owner'||u.role==='admin').length;
+  document.getElementById('so').textContent=os.length;
+  document.getElementById('st2').textContent=os.filter(o=>new Date(o.createdAt).toDateString()===td).length;
+  document.getElementById('dbo').innerHTML=[...os].reverse().slice(0,5).map(oR).join('')||eH('🛒','Aucune commande');
+  document.getElementById('dbu').innerHTML=[...us].reverse().slice(0,5).map(uR).join('')||eH('👤','Aucun membre');
+}
+// MEMBRES
+let _U=[];
+function loadMb(){_U=getU();document.getElementById('cntU').textContent=_U.length;renderU(_U);}
+function filterU(q){renderU(_U.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())||u.email.toLowerCase().includes(q.toLowerCase())||u.phone.includes(q)));}
+function renderU(list){const el=document.getElementById('ulist');el.innerHTML=list.length===0?eH('👥','Aucun membre'):list.map(uR).join('');}
+function uR(u){
+  const avc=u.role==='owner'?'avo':u.role==='admin'?'ava':'avu';
+  const rc=u.role==='owner'?'ro':u.role==='admin'?'ra':'ru';
+  const rl=u.role==='owner'?'👑 Propriétaire':u.role==='admin'?'⭐ Admin':'👤 Membre';
+  let acts=u.role==='owner'?`<span style="font-size:.7rem;color:#8892b0;font-style:italic">Propriétaire</span>`:
+    u.role==='admin'?`<button class="bde" onclick="setRole('${u.id}','user')">❌ Retirer Admin</button>`:
+    `<button class="bpr" onclick="setRole('${u.id}','admin')">⭐ Admin</button><button class="bx" onclick="delU('${u.id}')">🗑️</button>`;
+  return `<div class="urow"><div class="uav ${avc}">${u.name.charAt(0).toUpperCase()}</div>
+    <div class="ui"><div class="un">${u.name}</div><div class="ue">📧 ${u.email}</div><div class="up">📱 ${u.phone}</div>
+    <div class="ud">📅 ${new Date(u.createdAt).toLocaleDateString('fr-FR')}</div></div>
+    <div class="ur ${rc}">${rl}</div><div class="uas">${acts}</div></div>`;
+}
+function setRole(id,r){const us=getU();const i=us.findIndex(u=>u.id===id);if(i===-1)return;us[i].role=r;saveU(us);const c=getCur();if(c&&c.id===id)setCur(us[i]);loadMb();loadTb();toast(r==='admin'?'⭐ Admin nommé !':'❌ Admin retiré !');}
+function delU(id){if(!confirm('Supprimer ce membre ?'))return;saveU(getU().filter(u=>u.id!==id));loadMb();loadTb();toast('🗑️ Membre supprimé.');}
+// COMMANDES
+let _O=[];
+function loadCm(){_O=getO();document.getElementById('cntO').textContent=_O.length;renderO(_O);}
+function filterO(q){renderO(_O.filter(o=>o.userName.toLowerCase().includes(q.toLowerCase())||o.productName.toLowerCase().includes(q.toLowerCase())||o.price.includes(q)));}
+function renderO(list){const el=document.getElementById('olist');el.innerHTML=list.length===0?eH('🛒','Aucune commande'):[...list].reverse().map(oR).join('');}
+function oR(o){const ch=o.channel==='wa'?'💬 WhatsApp':'✈️ Telegram';return `<div class="or"><div class="ort"><span class="ou">👤 ${o.userName}</span><span class="opd">${o.productName}</span><span class="opr">${o.price}</span><span class="och">${ch}</span></div><div class="oti">📅 ${new Date(o.createdAt).toLocaleString('fr-FR')}</div></div>`;}
+// PRODUITS
+function loadPd(){
+  [['f','ep-f'],['s','ep-s'],['fm','ep-fm']].forEach(([k,cid])=>{
+    const c=document.getElementById(cid);if(!c)return;
+    c.innerHTML=getP(k).map(it=>`<div class="perow"><span style="font-size:1.4rem">${it.ic}</span><div class="pei"><div class="pen">${it.ap} — ${it.nm}</div><div class="pep">${it.pr}</div></div><button class="be" onclick="openEP('${k}','${it.id}')">✏️ Modifier</button></div>`).join('');
+  });
+}
+function openEP(k,id){
+  const items=getP(k);const it=items.find(x=>x.id===id);if(!it)return;
+  const dkeys=Object.keys(it.dt);
+  document.getElementById('ith').textContent=`✏️ ${it.ap} — ${it.nm}`;
+  document.getElementById('ibd').innerHTML=`
+    <div class="efg"><label>Application</label><input id="ea" value="${it.ap}"/></div>
+    <div class="efg"><label>Nom</label><input id="en" value="${it.nm}"/></div>
+    <div class="efg"><label>Prix</label><input id="ep" value="${it.pr}"/></div>
+    ${dkeys.map((k2,i)=>`<div class="efg"><label>${k2}</label><input id="ed${i}" value="${it.dt[k2]}" data-k="${k2}"/></div>`).join('')}
+    <button class="bsv" onclick="saveEP('${k}','${id}',${dkeys.length})">💾 Enregistrer</button>
+    <button class="bcl" onclick="closeI()">Annuler</button>`;
+  openI();
+}
+function saveEP(k,id,dc){
+  const items=getP(k);const i=items.findIndex(x=>x.id===id);if(i===-1)return;
+  items[i].ap=document.getElementById('ea').value;
+  items[i].nm=document.getElementById('en').value;
+  items[i].pr=document.getElementById('ep').value;
+  for(let d=0;d<dc;d++){const inp=document.getElementById('ed'+d);if(inp)items[i].dt[inp.dataset.k]=inp.value;}
+  saveP(k,items);closeI();loadPd();
+  renderG('g-'+({f:'fichier',s:'serveur',fm:'formation'}[k]),items);
+  toast('✅ Produit mis à jour !');
+}
+
+// ================================================================
+// PROFILE MODAL
+// ================================================================
+function openProf(){
+  const u=getCur(); if(!u) return;
+  const letter=u.name.charAt(0).toUpperCase();
+  document.getElementById('pAvBig').textContent=letter;
+  document.getElementById('pName').textContent=u.name;
+  const rl=u.role==='owner'?'👑 Propriétaire':u.role==='admin'?'⭐ Administrateur':'👤 Membre';
+  const rc=u.role==='owner'?'background:rgba(255,215,0,.15);color:#cc9900;border:1px solid rgba(255,215,0,.4)':u.role==='admin'?'background:rgba(0,114,255,.1);color:#0072ff;border:1px solid rgba(0,114,255,.3)':'background:rgba(136,146,176,.1);color:#667;border:1px solid rgba(136,146,176,.3)';
+  document.getElementById('pRole').textContent=rl;
+  document.getElementById('pRole').style.cssText=rc;
+  document.getElementById('pEmail').textContent=u.email;
+  document.getElementById('pPhone').textContent=u.phone;
+  const myOrders=getO().filter(o=>o.userId===u.id).length;
+  document.getElementById('pOrders').textContent=myOrders+' commande'+(myOrders>1?'s':'');
+  document.getElementById('pDate').textContent='📅 Membre depuis le '+new Date(u.createdAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('profOv').classList.add('open');
+}
+function closeProfModal(){ document.getElementById('profOv').classList.remove('open'); }
+
+// ================================================================
+// TEST FICHIERS ADMIN — UPLOAD DIRECT
+// ================================================================
+// Store file data in localStorage as base64
+function getFileData(id){ try{return JSON.parse(localStorage.getItem('fst_fd_'+id)||'null');}catch(e){return null;} }
+function saveFileData(id,data){ localStorage.setItem('fst_fd_'+id,JSON.stringify(data)); }
+function delFileData(id){ localStorage.removeItem('fst_fd_'+id); }
+
+function loadTF(){
+  const tests=getTests();
+  const c=document.getElementById('tf-list');if(!c)return;
+  c.innerHTML=TEST_APPS.map(app=>{
+    const t=tests.find(t=>t.id===app.id)||{id:app.id,active:false,publishedAt:null};
+    const fd=getFileData(app.id);
+    const hasFile=!!fd;
+    const bdr=hasFile?'#00a854':'#b0bfe8';
+    const bg=hasFile?'rgba(0,230,118,.05)':'#f8faff';
+    const pub=t.publishedAt?new Date(t.publishedAt).toLocaleDateString('fr-FR'):'';
+    return `<div class="test-publish-card">
+      <div class="tpc-head">
+        <span class="tpc-icon">${app.ic}</span>
+        <div><div class="tpc-app">${app.ap}</div><div class="tpc-name">${app.nm} — ${app.net}</div></div>
+        <span id="ts-badge-${app.id}" class="${t.active&&hasFile?'badge-active':'badge-inactive'}" style="margin-left:auto;">${t.active&&hasFile?'✅ Actif':'⭕ Inactif'}</span>
+      </div>
+      <div style="padding:4px 0 12px;">
+        <button onclick="pickFile('${app.id}')"
+          style="width:100%;padding:18px 14px;border:2px dashed ${bdr};border-radius:12px;background:${bg};
+          cursor:pointer;text-align:center;margin-bottom:10px;display:block;-webkit-tap-highlight-color:rgba(0,114,255,.15);">
+          <span style="font-size:2rem;display:block;margin-bottom:6px;">${hasFile?'✅':'📂'}</span>
+          <span style="font-size:.88rem;color:${hasFile?'#00a854':'#0072ff'};font-weight:700;display:block;">
+            ${hasFile?'Fichier chargé — appuyer pour changer':'📲 Appuyer ici pour importer le fichier'}
+          </span>
+          <span style="font-size:.76rem;color:#8892b0;display:block;margin-top:3px;">
+            ${hasFile?'📄 '+fd.name:'(.eovpn .hc .ovpn .json .npv .socks)'}
+          </span>
+        </button>
+        ${hasFile?`<button onclick="deleteTestFile('${app.id}')"
+          style="width:100%;padding:9px;background:none;border:2px solid #ff4d4d;border-radius:10px;
+          color:#ff4d4d;font-weight:700;font-size:.82rem;cursor:pointer;margin-bottom:10px;">
+          🗑️ Supprimer ce fichier
+        </button>`:''}
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label class="toggle">
+            <input type="checkbox" id="tf-on-${app.id}" ${t.active&&hasFile?'checked':''} ${!hasFile?'disabled':''}
+              onchange="updateTFBadge('${app.id}')"/>
+            <span class="tslider"></span>
+          </label>
+          <span style="font-size:.82rem;font-weight:700;color:#555;">${t.active&&hasFile?'✅ Visible':'⭕ Masqué'}</span>
+          ${pub?`<span style="font-size:.7rem;color:#8892b0;margin-left:auto;">Publié le ${pub}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- GLOBAL FILE PICKER — utilise l'input HTML directement ----
+let _pickId=null;
+function pickFile(id){
+  _pickId=id;
+  const inp=document.getElementById('gfi');
+  inp.value=''; // Reset pour permettre re-sélection du même fichier
+  inp.style.pointerEvents='auto';
+  inp.click();
+  inp.style.pointerEvents='none';
+}
+// Écouter le changement sur l'input HTML
+document.getElementById('gfi').addEventListener('change',function(){
+  const file=this.files[0]; if(!file||!_pickId) return;
+  if(file.size>2*1024*1024){toast('⚠️ Fichier trop grand ! Max 2 MB.');this.value='';return;}
+  const id=_pickId; _pickId=null;
+  toast('⏳ Chargement du fichier...');
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      saveFileData(id,{name:file.name,type:file.type||'application/octet-stream',data:e.target.result,size:file.size});
+      const tests=getTests();
+      const idx=tests.findIndex(t=>t.id===id);
+      if(idx!==-1){tests[idx].active=true;tests[idx].publishedAt=new Date().toISOString();}
+      else tests.push({id,active:true,publishedAt:new Date().toISOString()});
+      saveTests(tests);
+      renderTests();
+      loadTF();
+      toast('✅ Fichier "'+file.name+'" importé !');
+    }catch(err){toast('❌ Erreur: '+err.message);}
+  };
+  reader.onerror=function(){toast('❌ Impossible de lire ce fichier.');};
+  reader.readAsDataURL(file);
+  this.value='';
+});
+
+function deleteTestFile(id){
+  if(!confirm('Supprimer ce fichier test ?')) return;
+  delFileData(id);
+  const tests=getTests();
+  const idx=tests.findIndex(t=>t.id===id);
+  if(idx!==-1){tests[idx].active=false;tests[idx].publishedAt=null;}
+  saveTests(tests);
+  renderTests();
+  loadTF();
+  toast('🗑️ Fichier supprimé.');
+}
+
+function updateTFBadge(id){
+  const on=document.getElementById('tf-on-'+id).checked;
+  const badge=document.getElementById('ts-badge-'+id);
+  badge.className=on?'badge-active':'badge-inactive';
+  badge.textContent=on?'✅ Actif':'⭕ Inactif';
+}
+function saveAllTests(){
+  const tests=TEST_APPS.map(app=>{
+    const on=document.getElementById('tf-on-'+app.id)?.checked||false;
+    const existing=getTests().find(t=>t.id===app.id)||{};
+    return{id:app.id,active:on,publishedAt:on?(existing.publishedAt||new Date().toISOString()):null};
+  });
+  saveTests(tests);
+  renderTests();
+  toast('✅ Statuts des tests sauvegardés !');
+}
+
+// ================================================================
+// TEST SERVEURS ADMIN
+// ================================================================
+function loadTS(){
+  const srvs=getSrvTests();
+  const c=document.getElementById('ts-list');if(!c)return;
+  c.innerHTML=SRV_TESTS.map(app=>{
+    const sv=srvs.find(s=>s.id===app.id)||{id:app.id,active:false,vals:[],note:''};
+    return `<div class="srv-pub-card">
+      <div class="spc-head">
+        <span class="spc-icon">${app.ic}</span>
+        <div><div class="spc-type">${app.type}</div><div class="spc-name">${app.nm}</div></div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <span id="ss-badge-${app.id}" class="${sv.active?'badge-active':'badge-inactive'}">${sv.active?'✅ Actif':'⭕ Inactif'}</span>
+          <label class="toggle"><input type="checkbox" id="sv-on-${app.id}" ${sv.active?'checked':''} onchange="updateSVBadge('${app.id}')"/><span class="tslider"></span></label>
+        </div>
+      </div>
+      <div class="spc-body">
+        ${app.fields.map((f,i)=>`<div class="spc-row"><label>${f}</label><input id="sv-v${i}-${app.id}" placeholder="${f}" value="${sv.vals&&sv.vals[i]?sv.vals[i]:''}"/></div>`).join('')}
+        <div class="spc-row"><label>Note (optionnel)</label><input id="sv-note-${app.id}" placeholder="Ex: Valable jusqu'au 10/01, limite 50 users..." value="${sv.note||''}"/></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function updateSVBadge(id){
+  const on=document.getElementById('sv-on-'+id).checked;
+  const badge=document.getElementById('ss-badge-'+id);
+  badge.className=on?'badge-active':'badge-inactive';
+  badge.textContent=on?'✅ Actif':'⭕ Inactif';
+}
+function saveAllSrvTests(){
+  const srvs=SRV_TESTS.map(app=>{
+    const vals=app.fields.map((_,i)=>document.getElementById(`sv-v${i}-${app.id}`)?.value.trim()||'');
+    return{id:app.id,active:document.getElementById('sv-on-'+app.id)?.checked||false,vals,note:document.getElementById('sv-note-'+app.id)?.value.trim()||''};
+  });
+  saveSrvTests(srvs);
+  renderSrvTests();
+  toast('✅ Serveurs test publiés !');
+}
+
+// ================================================================
+// PARAMÈTRES
+// ================================================================
+function openSet(k){
+  const s=cfg();
+  const cfgs={wa:{title:'💬 WhatsApp',val:s.wa,ph:'237687935455',hint:'Sans le +'},tg:{title:'✈️ Telegram',val:s.tg,ph:'IMRANTECH237',hint:'Sans le @'},pass:{title:'🔐 Nouveau Mot de Passe',val:'',ph:'Min. 6 caractères',hint:'',type:'password'}};
+  const cf=cfgs[k];
+  document.getElementById('ith').textContent=cf.title;
+  document.getElementById('ibd').innerHTML=`<div class="efg"><label>${cf.title}</label><input id="sv" type="${cf.type||'text'}" value="${cf.val}" placeholder="${cf.ph}"/>${cf.hint?`<div style="font-size:.74rem;color:#8892b0;margin-top:4px">${cf.hint}</div>`:''}</div>
+    <button class="bsv" onclick="saveSet('${k}')">💾 Enregistrer</button><button class="bcl" onclick="closeI()">Annuler</button>`;
+  openI();
+}
+function saveSet(k){
+  const val=document.getElementById('sv').value.trim();if(!val){toast('⚠️ Champ vide !');return;}
+  const s=cfg();
+  if(k==='wa')s.wa=val.replace(/\D/g,'');
+  else if(k==='tg')s.tg=val.replace('@','');
+  else if(k==='pass'){if(val.length<6){toast('⚠️ Trop court !');return;}s.pass=val;}
+  saveCfg(s);document.getElementById('dwa').textContent='+'+s.wa;document.getElementById('dtg').textContent='@'+s.tg;
+  closeI();toast('✅ Paramètre sauvegardé !');
+}
+function resetAll(){if(!confirm('⚠️ Supprimer TOUS les membres et commandes ?'))return;localStorage.removeItem('fst_u');localStorage.removeItem('fst_o');localStorage.removeItem('fst_c');toast('🗑️ Réinitialisé.');setTimeout(()=>showPage('landing'),1400);}
+
+// ================================================================
+// IEDIT
+// ================================================================
+function openI(){document.getElementById('iov').classList.add('open');}
+function closeI(){document.getElementById('iov').classList.remove('open');}
+document.getElementById('iov').onclick=function(e){if(e.target===this)closeI();};
+
+// ================================================================
+// HELPERS
+// ================================================================
+function gv(id){return document.getElementById(id).value.trim();}
+function sm(el,t,tx){el.className='msg '+t;el.textContent=tx;}
+function eH(ic,tx){return `<div class="es"><span class="ei">${ic}</span>${tx}</div>`;}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function copyVal(val,label){navigator.clipboard.writeText(val).then(()=>toast('📋 '+label+' copié !')).catch(()=>toast('📋 Appuyez longuement pour copier'));}
+</script>
+</body>
+</html>
